@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クロちゃんズ — AIアイドル キャラ設計セッション</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap');
+
+  :root {
+    --pink: #FF6EB4;
+    --pink-light: #FFD6EC;
+    --pink-pale: #FFF0F8;
+    --purple: #C084FC;
+    --dark: #2D1B3D;
+    --white: #FFFAFD;
+    --glow: 0 0 20px rgba(255,110,180,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background stars */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(192,132,252,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,110,180,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(255,182,230,0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.2rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, rgba(255,110,180,0.15), rgba(192,132,252,0.15));
+    border: 1px solid rgba(255,110,180,0.3);
+    border-radius: 24px;
+    backdrop-filter: blur(10px);
+  }
+
+  .header h1 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--pink);
+    text-shadow: var(--glow);
+    margin-bottom: 0.4rem;
+  }
+
+  .header p {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.85rem;
+  }
+
+  .team-badges {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .badge-a { background: rgba(255,110,180,0.2); color: var(--pink); border: 1px solid var(--pink); }
+  .badge-b { background: rgba(192,132,252,0.2); color: var(--purple); border: 1px solid var(--purple); }
+  .badge-chrome { background: rgba(100,200,255,0.2); color: #64C8FF; border: 1px solid #64C8FF; }
+
+  /* Input section */
+  .input-section {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,110,180,0.2);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .input-section h2 {
+    color: var(--white);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    opacity: 0.8;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .info-chip {
+    background: rgba(255,110,180,0.1);
+    border: 1px solid rgba(255,110,180,0.3);
+    border-radius: 12px;
+    padding: 0.6rem 0.8rem;
+    color: var(--pink-light);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .info-chip span {
+    display: block;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.7rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    border: none;
+    border-radius: 16px;
+    color: white;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: var(--glow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(255,110,180,0.6);
+  }
+
+  .start-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Discussion area */
+  .discussion {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .message-bubble {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    animation: slideIn 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    font-weight: 900;
+  }
+
+  .avatar-a { background: linear-gradient(135deg, var(--pink), #ff9ed6); }
+  .avatar-b { background: linear-gradient(135deg, var(--purple), #a855f7); }
+  .avatar-final { background: linear-gradient(135deg, #FFD700, #FFA500); }
+
+  .bubble-content {
+    flex: 1;
+  }
+
+  .bubble-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    opacity: 0.7;
+  }
+
+  .name-a { color: var(--pink); }
+  .name-b { color: var(--purple); }
+  .name-final { color: #FFD700; }
+
+  .bubble-text {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 0 16px 16px 16px;
+    padding: 0.9rem 1.1rem;
+    color: rgba(255,255,255,0.9);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  .bubble-text.is-a {
+    border-color: rgba(255,110,180,0.3);
+    background: rgba(255,110,180,0.08);
+  }
+
+  .bubble-text.is-b {
+    border-color: rgba(192,132,252,0.3);
+    background: rgba(192,132,252,0.08);
+  }
+
+  .bubble-text.is-final {
+    border-color: rgba(255,215,0,0.4);
+    background: rgba(255,215,0,0.08);
+  }
+
+  /* Loading */
+  .loading {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.85rem;
+  }
+
+  .dots span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pink);
+    animation: bounce 1.2s infinite;
+    margin: 0 2px;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.2s; background: var(--purple); }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Result card */
+  .result-card {
+    background: linear-gradient(135deg, rgba(255,110,180,0.1), rgba(192,132,252,0.1));
+    border: 2px solid rgba(255,215,0,0.4);
+    border-radius: 24px;
+    padding: 1.8rem;
+    margin-top: 1rem;
+  }
+
+  .result-card h3 {
+    color: #FFD700;
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin-bottom: 1.2rem;
+    text-align: center;
+    text-shadow: 0 0 20px rgba(255,215,0,0.5);
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .result-item {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 0.8rem;
+  }
+
+  .result-item label {
+    display: block;
+    color: var(--pink);
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    opacity: 0.8;
+  }
+
+  .result-item p {
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .save-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    border: none;
+    border-radius: 14px;
+    color: var(--dark);
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+  }
+
+  .save-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,200,0,0.4); }
+
+  .error-msg {
+    background: rgba(255,80,80,0.1);
+    border: 1px solid rgba(255,80,80,0.3);
+    border-radius: 12px;
+    padding: 1rem;
+    color: #ff8080;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    color: rgba(255,255,255,0.2);
+    font-size: 0.75rem;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d) infinite;
+    opacity: 0;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; }
+    50% { opacity: var(--o); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <div class="header">
+    <h1>🖤 クロちゃんズ — AIアイドル設計セッション</h1>
+    <p>クロちゃんA × クロちゃんB がキャラクターを本気で議論します</p>
+    <div class="team-badges">
+      <span class="badge badge-a">🤖 クロちゃんA（生成）</span>
+      <span class="badge badge-b">🤖 クロちゃんB（批評）</span>
+      <span class="badge badge-chrome">🌐 クロム（統合）</span>
+    </div>
+  </div>
+
+  <div class="input-section" id="apiSection">
+    <h2>🔑 APIキーを入力</h2>
+    <div id="apiStatus" style="color:rgba(255,255,255,0.4);font-size:0.8rem;margin-bottom:0.8rem">未登録</div>
+    <input 
+      type="password" 
+      id="apiKeyInput" 
+      placeholder="sk-ant-api03-..." 
+      style="width:100%;padding:0.9rem 1rem;background:rgba(255,255,255,0.07);border:1px solid rgba(255,110,180,0.4);border-radius:14px;color:white;font-size:0.85rem;font-family:'M PLUS Rounded 1c',sans-serif;margin-bottom:0.8rem;outline:none;"
+    />
+    <button onclick="saveApiKey()" style="width:100%;padding:0.8rem;background:linear-gradient(135deg,rgba(255,110,180,0.3),rgba(192,132,252,0.3));border:1px solid rgba(255,110,180,0.4);border-radius:12px;color:white;font-family:'M PLUS Rounded 1c',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;margin-bottom:0.5rem;">🔐 保存する（このデバイスのみ）</button>
+    <p style="color:rgba(255,255,255,0.35);font-size:0.72rem;text-align:center">キーはこのデバイスのlocalStorageにのみ保存されます</p>
+  </div>
+
+  <div class="input-section">
+    <h2>📋 決定済みの設定</h2>
+    <div class="info-grid">
+      <div class="info-chip"><span>ビジュアル</span>kawaii系（ピンク・ふわふわ）</div>
+      <div class="info-chip"><span>性格</span>天然・ちょっとおバカ可愛い</div>
+      <div class="info-chip"><span>活動スタイル</span>雑談・トーク系</div>
+      <div class="info-chip"><span>ジャンル</span>AIアイドル</div>
+    </div>
+    <button class="start-btn" id="startBtn" onclick="startSession()">
+      🔥 クロちゃんズに議論させる
+    </button>
+  </div>
+
+  <div class="discussion" id="discussion"></div>
+</div>
+
+<script>
+// API Key management
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key.startsWith('sk-ant-')) {
+    alert('⚠️ APIキーの形式が正しくないようです。\nsk-ant- から始まるキーを入力してください。');
+    return;
+  }
+  localStorage.setItem('claude_api_key', key);
+  document.getElementById('apiKeyInput').value = '';
+  document.getElementById('apiSection').style.borderColor = 'rgba(100,255,150,0.4)';
+  document.getElementById('apiStatus').textContent = '✅ APIキー登録済み';
+  document.getElementById('apiStatus').style.color = '#64FF96';
+  alert('✅ APIキーを保存しました！\nクロちゃんズを起動できます🔥');
+}
+
+function getApiKey() {
+  return localStorage.getItem('claude_api_key');
+}
+
+// Check on load
+window.addEventListener('load', () => {
+  const key = getApiKey();
+  if (key) {
+    document.getElementById('apiStatus').textContent = '✅ APIキー登録済み';
+    document.getElementById('apiStatus').style.color = '#64FF96';
+    document.getElementById('apiSection').style.borderColor = 'rgba(100,255,150,0.4)';
+  }
+});
+
+// Generate stars
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 60; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--o:${0.3+Math.random()*0.6};animation-delay:${Math.random()*4}s`;
+  starsEl.appendChild(s);
+}
+
+async function callClaude(systemPrompt, userMessage) {
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    throw new Error('APIキーが登録されていません。上の入力欄から登録してください。');
+  }
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userMessage }]
+    })
+  });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch(e) { throw new Error('レスポンス解析失敗: ' + text.slice(0, 200)); }
+  if (data.error) throw new Error(JSON.stringify(data.error));
+  if (!data.content || !data.content[0]) throw new Error('空レスポンス: ' + JSON.stringify(data).slice(0, 200));
+  return data.content[0].text;
+}
+
+function addMessage(type, text, delay = 0) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const discussion = document.getElementById('discussion');
+
+      const configs = {
+        a: { avatar: '🤖', avatarClass: 'avatar-a', nameClass: 'name-a', name: 'クロちゃんA（生成者）', bubbleClass: 'is-a' },
+        b: { avatar: '🤖', avatarClass: 'avatar-b', nameClass: 'name-b', name: 'クロちゃんB（批評者）', bubbleClass: 'is-b' },
+        final: { avatar: '✨', avatarClass: 'avatar-final', nameClass: 'name-final', name: '🌐 クロム（統合結果）', bubbleClass: 'is-final' }
+      };
+
+      const c = configs[type];
+      const el = document.createElement('div');
+      el.className = 'message-bubble';
+      el.innerHTML = `
+        <div class="avatar ${c.avatarClass}">${c.avatar}</div>
+        <div class="bubble-content">
+          <div class="bubble-name ${c.nameClass}">${c.name}</div>
+          <div class="bubble-text ${c.bubbleClass}">${text}</div>
+        </div>
+      `;
+      discussion.appendChild(el);
+      el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      resolve();
+    }, delay);
+  });
+}
+
+function addLoading(name, color) {
+  const discussion = document.getElementById('discussion');
+  const el = document.createElement('div');
+  el.className = 'loading';
+  el.id = 'loading-indicator';
+  el.innerHTML = `<span style="color:${color};font-size:0.8rem;font-weight:700">${name} が考え中...</span><div class="dots"><span></span><span></span><span></span></div>`;
+  discussion.appendChild(el);
+  el.scrollIntoView({ behavior: 'smooth' });
+  return el;
+}
+
+function removeLoading() {
+  const el = document.getElementById('loading-indicator');
+  if (el) el.remove();
+}
+
+async function startSession() {
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true;
+  btn.textContent = '議論中... 🔥';
+
+  const discussion = document.getElementById('discussion');
+  discussion.innerHTML = '';
+
+  const characterInfo = `
+ビジュアル: kawaii系（ピンク・ふわふわ）
+性格: 天然・ちょっとおバカ可愛い
+活動スタイル: 雑談・トーク系
+ジャンル: AIアイドル（VTuber系）
+  `;
+
+  try {
+    // Step 1: クロちゃんA が提案
+    let loading = addLoading('クロちゃんA', '#FF6EB4');
+    const responseA = await callClaude(
+      `あなたはクロちゃんAです。AIアイドルキャラクターの設計専門家として、ユーザーの設定をもとに魅力的なキャラクター案を3つ提案してください。
+各案に以下を含めてください：
+- キャラ名（日本語またはひらがな）
+- キャッチコピー（一言）
+- 口癖・話し方の特徴
+- 得意なトークテーマ
+- 推しポイント
+
+日本語で、元気よく可愛い雰囲気で答えてください。`,
+      `この設定でAIアイドルキャラを3案提案してください：\n${characterInfo}`
+    );
+    removeLoading();
+    await addMessage('a', responseA);
+
+    // Step 2: クロちゃんB が批評
+    loading = addLoading('クロちゃんB', '#C084FC');
+    const responseB = await callClaude(
+      `あなたはクロちゃんBです。AIアイドルキャラクターの批評・改善専門家です。
+クロちゃんAの提案を分析し：
+1. 各案の強み・弱点を指摘
+2. どの案が一番バズりやすいか理由付きで選ぶ
+3. 選んだ案をさらに改善する具体的な提案をする
+
+厳しくも愛のある批評で、日本語でお願いします。`,
+      `クロちゃんAの提案：\n${responseA}\n\n元の設定：\n${characterInfo}\n\nこれを批評・改善してください。`
+    );
+    removeLoading();
+    await addMessage('b', responseB);
+
+    // Step 3: 最終統合
+    loading = addLoading('クロム（統合中）', '#64C8FF');
+    const responseFinal = await callClaude(
+      `あなたはクロム（統合AI）です。クロちゃんAとBの議論を統合し、最終的なAIアイドルキャラクター設定書を作成してください。
+
+以下の形式でまとめてください：
+【キャラ名】
+【キャッチコピー】
+【ビジュアルイメージ】
+【性格・話し方】
+【口癖】
+【得意トークテーマ】
+【X/SNS発信スタイル】
+【差別化ポイント】
+
+プロフェッショナルかつ可愛い雰囲気で、日本語でまとめてください。`,
+      `A案：\n${responseA}\n\nB批評：\n${responseB}\n\nこれらを統合した最終キャラクター設定書を作成してください。`
+    );
+    removeLoading();
+
+    // Add divider
+    const divider = document.createElement('div');
+    divider.className = 'divider';
+    divider.textContent = '✨ クロちゃんズ統合結果 ✨';
+    discussion.appendChild(divider);
+
+    await addMessage('final', responseFinal);
+
+    // Save button
+    const saveEl = document.createElement('div');
+    saveEl.className = 'result-card';
+    saveEl.innerHTML = `
+      <h3>🎉 キャラクター設定完成！</h3>
+      <p style="color:rgba(255,255,255,0.7);font-size:0.85rem;text-align:center;margin-bottom:1rem">
+        クロちゃんズが設計したAIアイドルの設定を保存しましょう
+      </p>
+      <button class="save-btn" onclick="saveCharacter(\`${responseFinal.replace(/`/g, '\\`')}\`)">
+        💾 仕様書に保存する
+      </button>
+    `;
+    discussion.appendChild(saveEl);
+
+  } catch (err) {
+    removeLoading();
+    const errEl = document.createElement('div');
+    errEl.className = 'error-msg';
+    errEl.innerHTML = `エラー詳細：<br><small style="word-break:break-all">${err.message}</small>`;
+    discussion.appendChild(errEl);
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🔄 もう一度議論させる';
+}
+
+function saveCharacter(text) {
+  localStorage.setItem('ai_idol_character', text);
+  localStorage.setItem('ai_idol_saved_at', new Date().toISOString());
+  alert('✅ キャラクター設定を保存しました！\nlocalStorageに記録されました。');
+}
+</script>
+</body>
+</html>
