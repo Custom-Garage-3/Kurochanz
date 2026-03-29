@@ -531,6 +531,14 @@ function removeLoading() {
   if (el) el.remove();
 }
 
+function addRoundDivider(round) {
+  const discussion = document.getElementById('discussion');
+  const el = document.createElement('div');
+  el.className = 'divider';
+  el.innerHTML = `🔥 第${round}ラウンド 🔥`;
+  discussion.appendChild(el);
+}
+
 async function startSession() {
   const btn = document.getElementById('startBtn');
   btn.disabled = true;
@@ -547,75 +555,114 @@ async function startSession() {
   `;
 
   try {
-    // Step 1: クロちゃんA が提案
-    let loading = addLoading('クロちゃんA', '#FF6EB4');
-    const responseA = await callClaude(
-      `あなたはクロちゃんAです。AIアイドルキャラクターの設計専門家として、ユーザーの設定をもとに魅力的なキャラクター案を3つ提案してください。
-各案に以下を含めてください：
-- キャラ名（日本語またはひらがな）
-- キャッチコピー（一言）
-- 口癖・話し方の特徴
-- 得意なトークテーマ
-- 推しポイント
+    // ===== ラウンド1 =====
+    addRoundDivider(1);
 
-日本語で、元気よく可愛い雰囲気で答えてください。`,
+    let loading = addLoading('クロちゃんA', '#FF6EB4');
+    const r1A = await callClaude(
+      `あなたはクロちゃんAです。AIアイドルキャラクターの設計専門家です。
+ユーザーの設定をもとに、魅力的なキャラクター案を3つ提案してください。
+各案に：キャラ名・キャッチコピー・口癖・得意トークテーマ・推しポイントを含めてください。
+元気よく可愛い雰囲気で日本語で答えてください。`,
       `この設定でAIアイドルキャラを3案提案してください：\n${characterInfo}`
     );
     removeLoading();
-    await addMessage('a', responseA);
+    await addMessage('a', r1A);
 
-    // Step 2: クロちゃんB が批評
     loading = addLoading('クロちゃんB', '#C084FC');
-    const responseB = await callClaude(
-      `あなたはクロちゃんBです。AIアイドルキャラクターの批評・改善専門家です。
-クロちゃんAの提案を分析し：
-1. 各案の強み・弱点を指摘
-2. どの案が一番バズりやすいか理由付きで選ぶ
-3. 選んだ案をさらに改善する具体的な提案をする
-
-厳しくも愛のある批評で、日本語でお願いします。`,
-      `クロちゃんAの提案：\n${responseA}\n\n元の設定：\n${characterInfo}\n\nこれを批評・改善してください。`
+    const r1B = await callClaude(
+      `あなたはクロちゃんBです。AIアイドルキャラクターの批評専門家です。
+クロちゃんAの3案を分析し、各案の強み・弱点を指摘してください。
+特に「バズりやすさ」「差別化」「親しみやすさ」の観点で評価してください。
+厳しくも愛のある批評を日本語でお願いします。`,
+      `クロちゃんAの提案：\n${r1A}\n\n元の設定：\n${characterInfo}\n\n各案を批評してください。`
     );
     removeLoading();
-    await addMessage('b', responseB);
+    await addMessage('b', r1B);
 
-    // Step 3: 最終統合
-    loading = addLoading('クロム（統合中）', '#64C8FF');
+    // ===== ラウンド2 =====
+    addRoundDivider(2);
+
+    loading = addLoading('クロちゃんA', '#FF6EB4');
+    const r2A = await callClaude(
+      `あなたはクロちゃんAです。クロちゃんBの批評を受けて、キャラクター案を改善してください。
+批評で指摘された弱点を克服しつつ、より魅力的な案を2つに絞って提案してください。
+具体的にどう改善したかも説明してください。`,
+      `私の最初の提案：\n${r1A}\n\nBの批評：\n${r1B}\n\nこの批評を踏まえて改善した案を2つ提案してください。`
+    );
+    removeLoading();
+    await addMessage('a', r2A);
+
+    loading = addLoading('クロちゃんB', '#C084FC');
+    const r2B = await callClaude(
+      `あなたはクロちゃんBです。クロちゃんAが改善した2案をさらに評価してください。
+どちらの案が優れているか、理由とともに選んでください。
+さらに「名前」「口癖」「SNS発信スタイル」に絞って具体的な改善提案をしてください。`,
+      `Aの改善案：\n${r2A}\n\nどちらが優れているか評価し、さらなる改善提案をしてください。`
+    );
+    removeLoading();
+    await addMessage('b', r2B);
+
+    // ===== ラウンド3 =====
+    addRoundDivider(3);
+
+    loading = addLoading('クロちゃんA', '#FF6EB4');
+    const r3A = await callClaude(
+      `あなたはクロちゃんAです。これが最終ラウンドです。
+クロちゃんBが選んだ案をベースに、全ての改善点を取り込んだ「決定版キャラクター」を1つだけ提案してください。
+名前・キャッチコピー・性格・口癖・得意トーク・SNS戦略まで完全に詰めてください。
+これが最終決定案です！気合いを入れてください！`,
+      `Bの評価：\n${r2B}\n\n全ての議論を踏まえた最終決定版キャラクターを1つ提案してください。`
+    );
+    removeLoading();
+    await addMessage('a', r3A);
+
+    loading = addLoading('クロちゃんB', '#C084FC');
+    const r3B = await callClaude(
+      `あなたはクロちゃんBです。最終ラウンドです。
+クロちゃんAの最終案を評価してください。
+OKな点・最後に調整すべき点を1〜2個だけ指摘し、「これで行ける！」という最終GOサインを出してください。`,
+      `Aの最終案：\n${r3A}\n\n最終評価とGOサインをお願いします。`
+    );
+    removeLoading();
+    await addMessage('b', r3B);
+
+    // ===== クロム統合 =====
+    const divider = document.createElement('div');
+    divider.className = 'divider';
+    divider.textContent = '✨ クロム 最終統合 ✨';
+    discussion.appendChild(divider);
+
+    loading = addLoading('クロム（最終統合中）', '#64C8FF');
     const responseFinal = await callClaude(
-      `あなたはクロム（統合AI）です。クロちゃんAとBの議論を統合し、最終的なAIアイドルキャラクター設定書を作成してください。
+      `あなたはクロム（統合AI）です。クロちゃんAとBの3ラウンドの議論を経た最終キャラクター設定書を作成してください。
 
 以下の形式でまとめてください：
 【キャラ名】
 【キャッチコピー】
 【ビジュアルイメージ】
 【性格・話し方】
-【口癖】
+【口癖（3つ）】
 【得意トークテーマ】
 【X/SNS発信スタイル】
 【差別化ポイント】
+【クロちゃんズからのひとこと】
 
 プロフェッショナルかつ可愛い雰囲気で、日本語でまとめてください。`,
-      `A案：\n${responseA}\n\nB批評：\n${responseB}\n\nこれらを統合した最終キャラクター設定書を作成してください。`
+      `3ラウンドの議論：\nR1-A：${r1A}\nR1-B：${r1B}\nR2-A：${r2A}\nR2-B：${r2B}\nR3-A：${r3A}\nR3-B：${r3B}\n\n最終設定書を作成してください。`
     );
     removeLoading();
-
-    // Add divider
-    const divider = document.createElement('div');
-    divider.className = 'divider';
-    divider.textContent = '✨ クロちゃんズ統合結果 ✨';
-    discussion.appendChild(divider);
-
     await addMessage('final', responseFinal);
 
     // Save button
     const saveEl = document.createElement('div');
     saveEl.className = 'result-card';
     saveEl.innerHTML = `
-      <h3>🎉 キャラクター設定完成！</h3>
+      <h3>🎉 3ラウンド完走！キャラクター設定完成！</h3>
       <p style="color:rgba(255,255,255,0.7);font-size:0.85rem;text-align:center;margin-bottom:1rem">
-        クロちゃんズが設計したAIアイドルの設定を保存しましょう
+        クロちゃんズが3周議論して作り上げたAIアイドル設定を保存しましょう
       </p>
-      <button class="save-btn" onclick="saveCharacter(\`${responseFinal.replace(/`/g, '\\`')}\`)">
+      <button class="save-btn" onclick="saveCharacter(${JSON.stringify(responseFinal)})">
         💾 仕様書に保存する
       </button>
     `;
